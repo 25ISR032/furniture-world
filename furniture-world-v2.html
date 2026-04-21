@@ -1,0 +1,939 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FORMD — Furniture Reimagined</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;0,900;1,400&family=DM+Sans:wght@300;400;500&family=Bebas+Neue&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --cream: #FDF6EE;
+    --clay: #C4A882;
+    --bark: #5C3D2E;
+    --charcoal: #1A1A1A;
+    --stone: #8B8178;
+    --sage: #7A8C6E;
+    --rust: #B85C38;
+    --gold: #D4A843;
+    --white: #FDFCFA;
+    --pink-soft: #F9EDE3;
+    --blush: #F2C9B0;
+    --mint: #D6EAD4;
+  }
+  * { margin:0; padding:0; box-sizing:border-box; }
+  html { scroll-behavior:smooth; }
+  body { font-family:'DM Sans',sans-serif; background:var(--cream); color:var(--charcoal); overflow-x:hidden; cursor:none; }
+
+  /* CUSTOM CURSOR */
+  .cursor { width:12px;height:12px;background:var(--bark);border-radius:50%;position:fixed;top:0;left:0;pointer-events:none;z-index:9999;transform:translate(-50%,-50%);transition:transform 0.1s,width 0.2s,height 0.2s,background 0.2s;mix-blend-mode:multiply; }
+  .cursor-ring { width:36px;height:36px;border:1.5px solid var(--bark);border-radius:50%;position:fixed;top:0;left:0;pointer-events:none;z-index:9998;transform:translate(-50%,-50%);transition:transform 0.15s ease-out,width 0.2s,height 0.2s;opacity:0.5; }
+  .cursor.hover { width:24px;height:24px;background:var(--rust); }
+  .cursor-ring.hover { width:60px;height:60px;border-color:var(--rust); }
+
+  /* NAV */
+  nav { position:fixed;top:0;width:100%;z-index:1000;display:flex;align-items:center;justify-content:space-between;padding:16px 60px;background:rgba(253,246,238,0.92);backdrop-filter:blur(20px);border-bottom:1px solid rgba(196,168,130,0.25);transition:padding 0.3s; }
+  .nav-logo { font-family:'Bebas Neue',sans-serif;font-size:2rem;color:var(--bark);letter-spacing:4px;text-decoration:none; }
+  .nav-logo span { color:var(--rust); }
+  .nav-links { display:flex;gap:40px;list-style:none; }
+  .nav-links a { text-decoration:none;color:var(--charcoal);font-size:0.85rem;letter-spacing:1.5px;text-transform:uppercase;font-weight:500;position:relative;padding-bottom:2px; }
+  .nav-links a::after { content:'';position:absolute;bottom:0;left:0;width:0;height:2px;background:linear-gradient(90deg,var(--rust),var(--gold));transition:width 0.3s;border-radius:2px; }
+  .nav-links a:hover::after { width:100%; }
+  .nav-cta { background:linear-gradient(135deg,var(--bark),var(--rust)) !important;color:var(--cream) !important;padding:10px 24px;border-radius:25px !important;transition:opacity 0.3s !important;box-shadow:0 4px 15px rgba(184,92,56,0.3); }
+  .nav-cta:hover { opacity:0.88 !important; }
+  .nav-cta::after { display:none !important; }
+
+  /* HERO */
+  .hero { min-height:100vh;display:grid;grid-template-columns:1fr 1fr;padding-top:80px;overflow:hidden; }
+  .hero-left { display:flex;flex-direction:column;justify-content:center;padding:80px 60px 80px 80px;position:relative; }
+  .hero-eyebrow { font-size:0.75rem;letter-spacing:3px;text-transform:uppercase;color:var(--rust);margin-bottom:20px;font-weight:500;display:flex;align-items:center;gap:12px; }
+  .hero-eyebrow::before { content:'';width:40px;height:1px;background:linear-gradient(90deg,var(--rust),var(--gold)); }
+  .hero-title { font-family:'Playfair Display',serif;font-size:clamp(3rem,5vw,5.5rem);line-height:1.05;font-weight:900;margin-bottom:28px;color:var(--charcoal); }
+  .hero-title em { color:var(--rust);font-style:italic; }
+  .hero-desc { color:var(--stone);font-size:1.05rem;line-height:1.8;max-width:400px;margin-bottom:40px; }
+  .hero-actions { display:flex;gap:16px;align-items:center; }
+  .btn-primary { background:linear-gradient(135deg,var(--bark),var(--rust));color:var(--cream);padding:16px 36px;font-size:0.85rem;letter-spacing:2px;text-transform:uppercase;border:none;cursor:none;font-family:'DM Sans',sans-serif;font-weight:500;transition:transform 0.2s,box-shadow 0.2s;border-radius:30px;box-shadow:0 6px 20px rgba(92,61,46,0.3); }
+  .btn-primary:hover { transform:translateY(-3px);box-shadow:0 12px 30px rgba(92,61,46,0.4); }
+  .btn-ghost { background:transparent;color:var(--bark);padding:16px 36px;font-size:0.85rem;letter-spacing:2px;text-transform:uppercase;border:2px solid var(--clay);cursor:none;font-family:'DM Sans',sans-serif;font-weight:500;transition:all 0.3s;border-radius:30px;text-decoration:none; }
+  .btn-ghost:hover { background:var(--bark);color:var(--cream);border-color:var(--bark); }
+  .hero-stats { display:flex;gap:40px;margin-top:60px;padding-top:40px;border-top:1px solid rgba(196,168,130,0.3); }
+  .stat-num { font-family:'Bebas Neue',sans-serif;font-size:2.8rem;background:linear-gradient(135deg,var(--bark),var(--rust));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;letter-spacing:2px;line-height:1; }
+  .stat-label { font-size:0.75rem;color:var(--stone);letter-spacing:1px;text-transform:uppercase; }
+  .hero-right { position:relative;background:linear-gradient(135deg,#2D1F14,#5C3D2E);overflow:hidden; }
+  .hero-right-inner { position:absolute;inset:0;display:flex;align-items:center;justify-content:center; }
+  .hero-bg-text { position:absolute;bottom:30px;right:40px;font-family:'Bebas Neue',sans-serif;font-size:8rem;color:rgba(255,255,255,0.04);letter-spacing:4px;line-height:1;user-select:none;pointer-events:none; }
+  .floating-tag { position:absolute;background:rgba(196,168,130,0.9);color:#2D1F14;padding:8px 16px;border-radius:20px;font-size:0.8rem;letter-spacing:1px;animation:floatTag 4s ease-in-out infinite;backdrop-filter:blur(10px);box-shadow:0 4px 15px rgba(0,0,0,0.2); }
+  .floating-tag.t1 { top:20%;left:8%;animation-delay:0s; }
+  .floating-tag.t2 { top:55%;right:6%;animation-delay:1.5s; }
+  .floating-tag.t3 { bottom:22%;left:12%;animation-delay:0.8s; }
+  @keyframes floatTag { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-12px)} }
+
+  /* CUTE FEATURE PILLS */
+  .feature-pills { display:flex;gap:12px;flex-wrap:wrap;margin-bottom:28px; }
+  .fpill { display:inline-flex;align-items:center;gap:6px;background:var(--pink-soft);color:var(--bark);padding:7px 16px;border-radius:20px;font-size:0.78rem;font-weight:500;letter-spacing:0.5px;border:1px solid rgba(196,168,130,0.3); }
+  .fpill-icon { font-size:1rem; }
+
+  /* SECTION COMMON */
+  .section-label { font-size:0.75rem;letter-spacing:3px;text-transform:uppercase;color:var(--clay);margin-bottom:16px;font-weight:500; }
+  .section-title { font-family:'Playfair Display',serif;font-size:clamp(2.2rem,4vw,3.5rem);line-height:1.15;font-weight:700;margin-bottom:20px; }
+
+  /* PROCESS */
+  .process { padding:100px 80px;background:linear-gradient(180deg,var(--white) 0%,var(--cream) 100%); }
+  .process-steps { display:grid;grid-template-columns:repeat(4,1fr);gap:40px;margin-top:60px; }
+  .step { position:relative;padding:30px 24px;background:var(--white);border-radius:20px;border:1px solid rgba(196,168,130,0.2);transition:transform 0.3s,box-shadow 0.3s; }
+  .step:hover { transform:translateY(-6px);box-shadow:0 20px 40px rgba(92,61,46,0.1); }
+  .step-num { font-family:'Bebas Neue',sans-serif;font-size:3.5rem;color:rgba(92,61,46,0.08);line-height:1;margin-bottom:16px; }
+  .step-icon { width:44px;height:44px;background:linear-gradient(135deg,var(--bark),var(--rust));border-radius:12px;display:flex;align-items:center;justify-content:center;margin-bottom:16px;box-shadow:0 6px 15px rgba(184,92,56,0.3); }
+  .step-icon svg { width:22px;height:22px;stroke:white;fill:none; }
+  .step h3 { font-family:'Playfair Display',serif;font-size:1.1rem;margin-bottom:8px; }
+  .step p { font-size:0.85rem;color:var(--stone);line-height:1.7; }
+
+  /* PRODUCTS */
+  .products-section { padding:100px 0;background:var(--cream);overflow:hidden; }
+  .products-header { padding:0 80px;display:flex;justify-content:space-between;align-items:flex-end;margin-bottom:60px; }
+  .carousel-controls { display:flex;gap:12px; }
+  .ctrl-btn { width:52px;height:52px;border:2px solid var(--clay);background:transparent;cursor:none;display:flex;align-items:center;justify-content:center;transition:all 0.3s;color:var(--bark);border-radius:50%; }
+  .ctrl-btn:hover { background:linear-gradient(135deg,var(--bark),var(--rust));border-color:transparent;color:white;box-shadow:0 6px 20px rgba(92,61,46,0.3); }
+  .ctrl-btn svg { width:20px;height:20px; }
+  .carousel-track-wrapper { overflow:hidden;padding:10px 80px 30px; }
+  .carousel-track { display:flex;gap:28px;transition:transform 0.6s cubic-bezier(0.25,0.46,0.45,0.94);will-change:transform; }
+  .product-card { flex-shrink:0;width:300px;background:var(--white);border-radius:20px;overflow:hidden;position:relative;transition:transform 0.3s,box-shadow 0.3s;border:1px solid rgba(196,168,130,0.15); }
+  .product-card:hover { transform:translateY(-10px);box-shadow:0 30px 60px rgba(92,61,46,0.15); }
+  .product-img { width:100%;aspect-ratio:4/3;display:flex;align-items:center;justify-content:center;position:relative;overflow:hidden; }
+  .product-img img { width:100%;height:100%;object-fit:cover;transition:transform 0.5s; }
+  .product-card:hover .product-img img { transform:scale(1.05); }
+  .product-badge { position:absolute;top:16px;left:16px;background:linear-gradient(135deg,var(--rust),var(--gold));color:white;padding:5px 12px;font-size:0.7rem;letter-spacing:1px;text-transform:uppercase;font-weight:600;border-radius:20px;box-shadow:0 3px 10px rgba(184,92,56,0.4); }
+  .product-wishlist { position:absolute;top:16px;right:16px;width:36px;height:36px;background:rgba(255,255,255,0.9);border-radius:50%;display:flex;align-items:center;justify-content:center;cursor:none;border:none;transition:all 0.2s;box-shadow:0 2px 10px rgba(0,0,0,0.1);backdrop-filter:blur(10px); }
+  .product-wishlist:hover { background:var(--rust);transform:scale(1.1); }
+  .product-wishlist:hover svg { stroke:white; }
+  .product-wishlist svg { width:16px;height:16px;stroke:var(--stone);fill:none;transition:stroke 0.2s; }
+  .product-info { padding:20px 20px 24px; }
+  .product-cat { font-size:0.7rem;letter-spacing:2px;text-transform:uppercase;color:var(--clay);margin-bottom:6px; }
+  .product-name { font-family:'Playfair Display',serif;font-size:1.1rem;font-weight:700;margin-bottom:6px;color:var(--charcoal); }
+  .product-material { font-size:0.8rem;color:var(--stone);margin-bottom:14px; }
+  .product-footer { display:flex;justify-content:space-between;align-items:center; }
+  .product-price { font-family:'Bebas Neue',sans-serif;font-size:1.4rem;color:var(--bark);letter-spacing:1px; }
+  .product-price span { font-family:'DM Sans',sans-serif;font-size:0.85rem;font-weight:300;color:var(--stone);text-decoration:line-through;margin-right:6px; }
+  .add-cart { background:linear-gradient(135deg,var(--bark),var(--rust));color:var(--cream);border:none;padding:10px 16px;font-size:0.75rem;letter-spacing:1px;text-transform:uppercase;cursor:none;font-family:'DM Sans',sans-serif;font-weight:500;transition:all 0.2s;border-radius:12px;box-shadow:0 4px 12px rgba(92,61,46,0.2); }
+  .add-cart:hover { transform:scale(1.05);box-shadow:0 6px 20px rgba(92,61,46,0.35); }
+  .color-dots { display:flex;gap:8px;margin-top:10px; }
+  .cdot { width:18px;height:18px;border-radius:50%;cursor:none;border:2px solid transparent;transition:border-color 0.2s,transform 0.2s; }
+  .cdot.active,.cdot:hover { border-color:var(--bark);transform:scale(1.15); }
+
+  /* ROOM VIZ */
+  .room-viz { background:var(--charcoal);padding:100px 80px;position:relative;overflow:hidden; }
+  .room-viz::before { content:'VISUALIZE';position:absolute;top:-20px;left:-20px;font-family:'Bebas Neue',sans-serif;font-size:15rem;color:rgba(255,255,255,0.03);pointer-events:none;user-select:none; }
+  .room-viz .section-title { color:var(--white); }
+  .room-viz-grid { display:grid;grid-template-columns:1fr 1.2fr;gap:80px;align-items:center;margin-top:60px; }
+  .room-selector { display:flex;flex-direction:column;gap:16px; }
+  .room-btn { background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.1);color:var(--white);padding:20px 24px;display:flex;justify-content:space-between;align-items:center;cursor:none;transition:all 0.3s;font-family:'DM Sans',sans-serif;border-radius:12px; }
+  .room-btn:hover,.room-btn.active { background:linear-gradient(135deg,rgba(196,168,130,0.3),rgba(196,168,130,0.1));border-color:var(--clay);color:var(--clay); }
+  .room-btn-name { font-size:1rem;font-weight:500; }
+  .room-btn-count { font-size:0.8rem;opacity:0.7;letter-spacing:1px; }
+  .room-preview { position:relative;aspect-ratio:4/3;background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.1);overflow:hidden;border-radius:16px; }
+  .room-svg-container { width:100%;height:100%; }
+  .room-info-overlay { position:absolute;bottom:0;left:0;right:0;background:linear-gradient(transparent,rgba(0,0,0,0.8));padding:30px 24px 20px;color:white; }
+  .room-info-title { font-family:'Playfair Display',serif;font-size:1.3rem;margin-bottom:6px; }
+  .room-info-sub { font-size:0.8rem;opacity:0.7;letter-spacing:1px; }
+
+  /* COMPARE */
+  .compare-section { padding:100px 80px;background:var(--white); }
+  .compare-table-wrapper { overflow-x:auto;margin-top:50px;border-radius:16px;box-shadow:0 10px 40px rgba(92,61,46,0.08); }
+  .compare { width:100%;border-collapse:collapse;min-width:900px; }
+  .compare th { background:linear-gradient(135deg,var(--bark),#3A2318);color:var(--cream);padding:16px 20px;font-size:0.78rem;letter-spacing:1.5px;text-transform:uppercase;font-weight:500;text-align:left; }
+  .compare td { padding:16px 20px;border-bottom:1px solid rgba(92,61,46,0.06);font-size:0.88rem;color:var(--charcoal); }
+  .compare tr:last-child td { border-bottom:none; }
+  .compare tr:hover td { background:rgba(196,168,130,0.08); }
+  .compare tr:nth-child(even) td { background:rgba(253,246,238,0.5); }
+  .badge-tag { display:inline-block;padding:4px 10px;border-radius:20px;font-size:0.7rem;font-weight:600;letter-spacing:0.5px; }
+  .badge-eco { background:rgba(122,140,110,0.15);color:var(--sage); }
+  .badge-premium { background:rgba(212,168,67,0.15);color:var(--gold); }
+  .badge-budget { background:rgba(196,168,130,0.15);color:var(--clay); }
+  .stars { color:var(--gold);letter-spacing:2px; }
+
+  /* MOODBOARD */
+  .moodboard { padding:100px 80px;background:var(--cream); }
+  .moodboard-grid { display:grid;grid-template-columns:2fr 1fr 1fr;grid-template-rows:300px 300px;gap:16px;margin-top:60px; }
+  .mood-cell:first-child { grid-row:1/3; }
+  .mood-cell { border-radius:16px;overflow:hidden;position:relative; }
+  .mood-inner { width:100%;height:100%;overflow:hidden;transition:transform 0.4s;position:relative; }
+  .mood-cell:hover .mood-inner { transform:scale(1.03); }
+  .mood-overlay { position:absolute;bottom:0;left:0;right:0;background:linear-gradient(transparent,rgba(0,0,0,0.7));padding:20px;color:white; }
+  .mood-label { font-family:'Playfair Display',serif;font-size:1rem;font-weight:700; }
+
+  /* CUSTOMIZER */
+  .customizer { padding:100px 80px;background:var(--white); }
+  .customizer-grid { display:grid;grid-template-columns:1.2fr 1fr;gap:60px;margin-top:60px;align-items:start; }
+  .form-group { margin-bottom:24px; }
+  .form-label { display:block;font-size:0.78rem;letter-spacing:1.5px;text-transform:uppercase;color:var(--stone);margin-bottom:10px;font-weight:500; }
+  .form-input { width:100%;padding:14px 18px;background:var(--cream);border:2px solid rgba(196,168,130,0.3);font-family:'DM Sans',sans-serif;font-size:0.9rem;color:var(--charcoal);transition:border-color 0.3s,box-shadow 0.3s;outline:none;border-radius:12px; }
+  .form-input:focus { border-color:var(--clay);box-shadow:0 0 0 4px rgba(196,168,130,0.15); }
+  .form-input.error { border-color:#e74c3c;box-shadow:0 0 0 4px rgba(231,76,60,0.1); }
+  .form-input.success { border-color:var(--sage);box-shadow:0 0 0 4px rgba(122,140,110,0.1); }
+  .field-error { color:#e74c3c;font-size:0.75rem;margin-top:6px;display:none;padding-left:4px; }
+  .field-error.visible { display:block; }
+  .field-success { color:var(--sage);font-size:0.75rem;margin-top:6px;display:none;padding-left:4px; }
+  .field-success.visible { display:block; }
+  .form-select { width:100%;padding:14px 18px;background:var(--cream);border:2px solid rgba(196,168,130,0.3);font-family:'DM Sans',sans-serif;font-size:0.9rem;color:var(--charcoal);transition:border-color 0.3s,box-shadow 0.3s;outline:none;border-radius:12px;cursor:none;appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%23C4A882' stroke-width='2' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 16px center; }
+  .form-select:focus { border-color:var(--clay);box-shadow:0 0 0 4px rgba(196,168,130,0.15); }
+  .form-select.error { border-color:#e74c3c; }
+  .form-textarea { width:100%;padding:14px 18px;background:var(--cream);border:2px solid rgba(196,168,130,0.3);font-family:'DM Sans',sans-serif;font-size:0.9rem;color:var(--charcoal);transition:border-color 0.3s,box-shadow 0.3s;outline:none;min-height:120px;resize:vertical;border-radius:12px; }
+  .form-textarea:focus { border-color:var(--clay);box-shadow:0 0 0 4px rgba(196,168,130,0.15); }
+  .form-row { display:grid;grid-template-columns:1fr 1fr;gap:20px; }
+  .material-picker { display:grid;grid-template-columns:repeat(4,1fr);gap:10px; }
+  .mat-option { padding:10px 8px;text-align:center;background:var(--cream);border:2px solid rgba(196,168,130,0.2);font-size:0.8rem;cursor:none;transition:all 0.2s;color:var(--stone);border-radius:10px;font-weight:500; }
+  .mat-option:hover,.mat-option.selected { background:linear-gradient(135deg,var(--bark),var(--rust));color:white;border-color:transparent;box-shadow:0 4px 12px rgba(92,61,46,0.25); }
+  .size-slider { width:100%;accent-color:var(--rust);height:6px;margin-top:8px;cursor:pointer;border-radius:3px; }
+  .slider-labels { display:flex;justify-content:space-between;font-size:0.75rem;color:var(--stone);margin-top:8px; }
+  .price-estimate { background:linear-gradient(135deg,var(--bark),#3A2318);color:var(--cream);padding:30px;margin-top:32px;border-radius:16px;box-shadow:0 10px 30px rgba(92,61,46,0.25); }
+  .price-est-label { font-size:0.75rem;letter-spacing:2px;text-transform:uppercase;opacity:0.7;margin-bottom:8px; }
+  .price-est-val { font-family:'Bebas Neue',sans-serif;font-size:3rem;letter-spacing:2px;color:var(--gold); }
+  .price-est-desc { font-size:0.8rem;opacity:0.6;margin-top:4px; }
+  .form-submit { width:100%;padding:18px;background:linear-gradient(135deg,var(--rust),var(--gold));color:white;border:none;font-family:'DM Sans',sans-serif;font-size:0.9rem;letter-spacing:2px;text-transform:uppercase;cursor:none;font-weight:600;margin-top:20px;transition:transform 0.2s,box-shadow 0.2s;border-radius:14px;box-shadow:0 6px 20px rgba(184,92,56,0.3); }
+  .form-submit:hover { transform:translateY(-2px);box-shadow:0 12px 30px rgba(184,92,56,0.4); }
+  .customizer-visual { position:sticky;top:120px;background:var(--cream);padding:40px;border:1px solid rgba(196,168,130,0.2);text-align:center;border-radius:20px;box-shadow:0 10px 30px rgba(92,61,46,0.06); }
+  .cv-title { font-family:'Playfair Display',serif;font-size:1.2rem;margin-bottom:20px;color:var(--bark); }
+  .cv-preview { aspect-ratio:1;background:var(--white);display:flex;align-items:center;justify-content:center;margin-bottom:24px;position:relative;overflow:hidden;border-radius:16px; }
+  .config-tags { display:flex;flex-wrap:wrap;gap:8px; }
+  .ctag { padding:6px 14px;background:rgba(92,61,46,0.08);font-size:0.75rem;letter-spacing:1px;text-transform:uppercase;color:var(--bark);border-radius:20px; }
+
+  /* TESTIMONIALS */
+  .testimonials { padding:100px 80px;background:var(--cream); }
+  .testi-grid { display:grid;grid-template-columns:repeat(3,1fr);gap:28px;margin-top:60px; }
+  .testi-card { background:var(--white);padding:32px;border:1px solid rgba(196,168,130,0.15);position:relative;transition:transform 0.3s,box-shadow 0.3s;border-radius:20px; }
+  .testi-card:hover { transform:translateY(-6px);box-shadow:0 20px 40px rgba(92,61,46,0.12); }
+  .testi-card::before { content:'"';position:absolute;top:20px;right:24px;font-family:'Playfair Display',serif;font-size:5rem;background:linear-gradient(135deg,var(--bark),var(--rust));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;line-height:1; }
+  .testi-stars { color:var(--gold);margin-bottom:16px;font-size:1rem;letter-spacing:2px; }
+  .testi-text { font-size:0.9rem;line-height:1.8;color:var(--stone);margin-bottom:24px;font-style:italic; }
+  .testi-author { display:flex;align-items:center;gap:14px; }
+  .testi-avatar { width:44px;height:44px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-family:'Playfair Display',serif;font-weight:700;font-size:1rem;color:white; }
+  .testi-name { font-weight:600;font-size:0.9rem;color:var(--charcoal); }
+  .testi-role { font-size:0.75rem;color:var(--stone); }
+
+  /* CONTACT / NEWSLETTER */
+  .contact-section { padding:100px 80px;background:linear-gradient(135deg,var(--bark) 0%,#2A1810 100%);position:relative;overflow:hidden;color:var(--cream); }
+  .contact-section::before { content:'FORMD';position:absolute;right:-60px;bottom:-60px;font-family:'Bebas Neue',sans-serif;font-size:20rem;color:rgba(255,255,255,0.03);pointer-events:none;user-select:none; }
+  .contact-grid { display:grid;grid-template-columns:1fr 1fr;gap:80px;align-items:center; }
+  .contact-section .section-title { color:var(--cream); }
+  .contact-section .section-label { color:var(--clay); }
+  .contact-desc { color:rgba(245,240,232,0.6);line-height:1.8;font-size:1rem;margin-top:16px;max-width:400px; }
+  .contact-perks { margin-top:40px;display:flex;flex-direction:column;gap:16px; }
+  .cperk { display:flex;align-items:center;gap:14px;font-size:0.9rem;color:rgba(245,240,232,0.8); }
+  .cperk-icon { width:36px;height:36px;background:rgba(196,168,130,0.2);border-radius:50%;display:flex;align-items:center;justify-content:center;flex-shrink:0;font-size:1rem; }
+  .newsletter-form { background:rgba(255,255,255,0.07);padding:40px;backdrop-filter:blur(10px);border:1px solid rgba(255,255,255,0.12);border-radius:20px; }
+  .newsletter-form .form-input { background:rgba(255,255,255,0.08);border-color:rgba(255,255,255,0.2);color:var(--cream); }
+  .newsletter-form .form-input::placeholder { color:rgba(245,240,232,0.35); }
+  .newsletter-form .form-input:focus { border-color:var(--clay); }
+  .newsletter-form .form-label { color:var(--clay); }
+  .newsletter-form .form-select { background:rgba(255,255,255,0.08);border-color:rgba(255,255,255,0.2);color:var(--cream); }
+  .newsletter-form .form-select option { background:var(--bark);color:var(--cream); }
+  .newsletter-form .field-error { color:#ff9999; }
+  .newsletter-form .field-success { color:#a8d8a8; }
+  .newsletter-submit { width:100%;padding:16px;background:linear-gradient(135deg,var(--clay),var(--gold));color:var(--charcoal);border:none;font-family:'DM Sans',sans-serif;font-size:0.85rem;letter-spacing:2px;text-transform:uppercase;cursor:none;font-weight:700;margin-top:8px;transition:transform 0.2s,box-shadow 0.2s;border-radius:14px;box-shadow:0 6px 20px rgba(196,168,130,0.3); }
+  .newsletter-submit:hover { transform:translateY(-2px);box-shadow:0 10px 30px rgba(196,168,130,0.4); }
+
+  /* FOOTER */
+  footer { background:var(--charcoal);color:rgba(255,255,255,0.5);padding:60px 80px 30px; }
+  .footer-top { display:grid;grid-template-columns:2fr 1fr 1fr 1fr;gap:60px;padding-bottom:40px;border-bottom:1px solid rgba(255,255,255,0.08); }
+  .footer-brand .nav-logo { display:block;margin-bottom:16px;font-size:2.2rem; }
+  .footer-brand p { font-size:0.85rem;line-height:1.8;max-width:260px; }
+  .footer-col h4 { color:var(--cream);font-size:0.75rem;letter-spacing:2px;text-transform:uppercase;margin-bottom:20px; }
+  .footer-col ul { list-style:none;display:flex;flex-direction:column;gap:10px; }
+  .footer-col a { color:rgba(255,255,255,0.5);text-decoration:none;font-size:0.88rem;transition:color 0.2s; }
+  .footer-col a:hover { color:var(--clay); }
+  .footer-bottom { display:flex;justify-content:space-between;align-items:center;padding-top:24px;font-size:0.8rem; }
+  .footer-social { display:flex;gap:16px; }
+  .social-icon { width:36px;height:36px;border:1px solid rgba(255,255,255,0.15);border-radius:50%;display:flex;align-items:center;justify-content:center;cursor:none;transition:all 0.2s;color:rgba(255,255,255,0.5); }
+  .social-icon:hover { border-color:var(--clay);color:var(--clay);background:rgba(196,168,130,0.1); }
+
+  /* TOAST */
+  .toast { position:fixed;bottom:30px;right:30px;z-index:9000;background:linear-gradient(135deg,var(--bark),var(--rust));color:var(--cream);padding:16px 28px;font-size:0.85rem;letter-spacing:0.5px;transform:translateY(100px);opacity:0;transition:all 0.4s cubic-bezier(0.25,0.46,0.45,0.94);pointer-events:none;border-radius:14px;box-shadow:0 10px 30px rgba(92,61,46,0.3); }
+  .toast.show { transform:translateY(0);opacity:1; }
+  .toast.error-toast { background:linear-gradient(135deg,#c0392b,#e74c3c); }
+  .toast.success-toast { background:linear-gradient(135deg,var(--sage),#5a7a50); }
+
+  /* REVEAL */
+  .reveal { opacity:0;transform:translateY(40px);transition:opacity 0.7s ease,transform 0.7s ease; }
+  .reveal.visible { opacity:1;transform:translateY(0); }
+
+  /* PROGRESS BAR */
+  .progress-bar { position:fixed;top:0;left:0;height:3px;background:linear-gradient(to right,var(--rust),var(--gold));z-index:9999;width:0;transition:width 0.1s;border-radius:0 2px 2px 0; }
+
+  /* AR BADGE */
+  .ar-badge { display:inline-flex;align-items:center;gap:8px;background:rgba(122,140,110,0.15);color:var(--sage);padding:6px 14px;border-radius:20px;font-size:0.75rem;letter-spacing:1px;margin-bottom:20px;border:1px solid rgba(122,140,110,0.3); }
+  .ar-dot { width:8px;height:8px;border-radius:50%;background:var(--sage);animation:pulse 2s infinite; }
+  @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:0.3} }
+
+  /* CHAR COUNTER */
+  .char-counter { font-size:0.72rem;color:var(--stone);text-align:right;margin-top:4px; }
+  .char-counter.warn { color:var(--rust); }
+
+  /* PHONE INPUT */
+  .phone-wrapper { display:flex;gap:10px; }
+  .country-code { width:90px;flex-shrink:0; }
+
+  /* CUTE WAVE DIVIDER */
+  .wave-divider { height:60px;overflow:hidden;line-height:0; }
+  .wave-divider svg { width:100%;height:100%; }
+
+  @media(max-width:1024px){
+    nav{padding:16px 30px;}
+    .hero{grid-template-columns:1fr;}
+    .hero-right{display:none;}
+    .hero-left{padding:100px 30px 60px;}
+    .room-viz,.compare-section,.customizer,.contact-section,.moodboard,.process,.testimonials{padding:60px 30px;}
+    .products-header{padding:0 30px;}
+    .carousel-track-wrapper{padding:10px 30px 20px;}
+    .room-viz-grid,.customizer-grid,.contact-grid{grid-template-columns:1fr;gap:40px;}
+    .footer-top{grid-template-columns:1fr 1fr;}
+    .moodboard-grid{grid-template-columns:1fr 1fr;}
+    .process-steps{grid-template-columns:1fr 1fr;}
+    .testi-grid{grid-template-columns:1fr;}
+    footer{padding:40px 30px 20px;}
+  }
+  @media(max-width:600px){
+    .nav-links{display:none;}
+    .footer-top{grid-template-columns:1fr;gap:30px;}
+    .form-row{grid-template-columns:1fr;}
+    .hero-stats{flex-wrap:wrap;}
+    .process-steps{grid-template-columns:1fr;}
+    .moodboard-grid{grid-template-columns:1fr;}
+    .testi-grid{grid-template-columns:1fr;}
+  }
+</style>
+</head>
+<body>
+
+<div class="cursor" id="cursor"></div>
+<div class="cursor-ring" id="cursorRing"></div>
+<div class="progress-bar" id="progressBar"></div>
+<div class="toast" id="toast"></div>
+
+<!-- NAV -->
+<nav>
+  <a href="#" class="nav-logo">FORM<span>D</span></a>
+  <ul class="nav-links">
+    <li><a href="#products">Collection</a></li>
+    <li><a href="#compare">Compare</a></li>
+    <li><a href="#customizer">Customize</a></li>
+    <li><a href="#rooms">Rooms</a></li>
+    <li><a href="#contact" class="nav-cta">Get Quote</a></li>
+  </ul>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-left">
+    <div class="feature-pills">
+      <span class="fpill"><span class="fpill-icon">🌿</span> FSC Certified Wood</span>
+      <span class="fpill"><span class="fpill-icon">🤝</span> Free Assembly</span>
+      <span class="fpill"><span class="fpill-icon">⭐</span> 4.9 / 5 Rating</span>
+    </div>
+    <div class="hero-eyebrow">Artisan Furniture Studio</div>
+    <h1 class="hero-title">
+      Where Wood<br>Tells Its <em>Own</em><br>Story
+    </h1>
+    <p class="hero-desc">Each piece we craft carries the memory of its material — grain, knot, and ring. Furniture that doesn't just fill a room, but defines it.</p>
+    <div class="hero-actions">
+      <button class="btn-primary" onclick="document.getElementById('products').scrollIntoView({behavior:'smooth'})">Explore Collection</button>
+      <a href="#customizer" class="btn-ghost">Customize Yours</a>
+    </div>
+    <div class="hero-stats">
+      <div><div class="stat-num" id="cnt1">0</div><div class="stat-label">Pieces Crafted</div></div>
+      <div><div class="stat-num" id="cnt2">0</div><div class="stat-label">Wood Species Used</div></div>
+      <div><div class="stat-num" id="cnt3">0</div><div class="stat-label">Countries Delivered</div></div>
+    </div>
+  </div>
+  <div class="hero-right">
+    <div class="hero-right-inner">
+      <div class="floating-tag t1">🌳 Oak · Handcrafted</div>
+      <div class="floating-tag t2">✦ New Season</div>
+      <div class="floating-tag t3">♻ FSC Certified Wood</div>
+      <svg viewBox="0 0 400 400" style="width:75%;opacity:0.92">
+        <defs>
+          <linearGradient id="woodGrad" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" style="stop-color:#D4A870"/><stop offset="100%" style="stop-color:#8B5E3C"/></linearGradient>
+          <linearGradient id="fabricGrad" x1="0%" y1="0%" x2="0%" y2="100%"><stop offset="0%" style="stop-color:#E8DCC8"/><stop offset="100%" style="stop-color:#C9B89A"/></linearGradient>
+        </defs>
+        <rect x="100" y="300" width="18" height="70" rx="3" fill="url(#woodGrad)"/>
+        <rect x="282" y="300" width="18" height="70" rx="3" fill="url(#woodGrad)"/>
+        <rect x="90" y="310" width="18" height="55" rx="3" fill="url(#woodGrad)" transform="rotate(-5,99,310)"/>
+        <rect x="292" y="310" width="18" height="55" rx="3" fill="url(#woodGrad)" transform="rotate(5,301,310)"/>
+        <rect x="70" y="250" width="260" height="60" rx="12" fill="url(#fabricGrad)"/>
+        <ellipse cx="200" cy="265" rx="100" ry="14" fill="rgba(180,150,100,0.2)"/>
+        <rect x="80" y="100" width="240" height="170" rx="16" fill="url(#woodGrad)"/>
+        <rect x="95" y="110" width="210" height="150" rx="10" fill="url(#fabricGrad)"/>
+        <circle cx="150" cy="160" r="5" fill="rgba(180,150,100,0.4)"/>
+        <circle cx="200" cy="160" r="5" fill="rgba(180,150,100,0.4)"/>
+        <circle cx="250" cy="160" r="5" fill="rgba(180,150,100,0.4)"/>
+        <circle cx="175" cy="200" r="5" fill="rgba(180,150,100,0.4)"/>
+        <circle cx="225" cy="200" r="5" fill="rgba(180,150,100,0.4)"/>
+        <rect x="55" y="210" width="35" height="55" rx="8" fill="url(#woodGrad)"/>
+        <rect x="310" y="210" width="35" height="55" rx="8" fill="url(#woodGrad)"/>
+        <rect x="52" y="205" width="41" height="15" rx="6" fill="url(#fabricGrad)"/>
+        <rect x="307" y="205" width="41" height="15" rx="6" fill="url(#fabricGrad)"/>
+        <ellipse cx="200" cy="380" rx="120" ry="12" fill="rgba(0,0,0,0.15)"/>
+      </svg>
+    </div>
+    <div class="hero-bg-text">OAK<br>TEAK<br>PINE</div>
+  </div>
+</section>
+
+<!-- PROCESS -->
+<section class="process" id="process">
+  <div class="section-label">How It Works</div>
+  <h2 class="section-title">From Vision to Living Room</h2>
+  <div class="process-steps">
+    <div class="step reveal">
+      <div class="step-num">01</div>
+      <div class="step-icon"><svg viewBox="0 0 24 24" stroke-width="2"><path d="M12 20h9M16.5 3.5a2.121 2.121 0 013 3L7 19l-4 1 1-4L16.5 3.5z"/></svg></div>
+      <h3>Design & Customize</h3>
+      <p>Choose dimensions, materials, and finish. Our AI configurator shows your piece in real time.</p>
+    </div>
+    <div class="step reveal" style="transition-delay:0.1s">
+      <div class="step-num">02</div>
+      <div class="step-icon"><svg viewBox="0 0 24 24" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg></div>
+      <h3>Wood Selection</h3>
+      <p>We source FSC-certified timber from sustainable forests, matched to your spec.</p>
+    </div>
+    <div class="step reveal" style="transition-delay:0.2s">
+      <div class="step-num">03</div>
+      <div class="step-icon"><svg viewBox="0 0 24 24" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg></div>
+      <h3>Handcrafted (6–8 wks)</h3>
+      <p>Master artisans cut, join, and finish each piece by hand in our studio.</p>
+    </div>
+    <div class="step reveal" style="transition-delay:0.3s">
+      <div class="step-num">04</div>
+      <div class="step-icon"><svg viewBox="0 0 24 24" stroke-width="2"><path d="M5 12h14M12 5l7 7-7 7"/></svg></div>
+      <h3>White Glove Delivery</h3>
+      <p>We deliver, assemble, and position every piece — then leave the room looking perfect.</p>
+    </div>
+  </div>
+</section>
+
+<!-- PRODUCTS CAROUSEL -->
+<section class="products-section" id="products">
+  <div class="products-header">
+    <div>
+      <div class="section-label">Our Collection</div>
+      <h2 class="section-title" style="margin-bottom:0">Crafted for Every Space</h2>
+    </div>
+    <div class="carousel-controls">
+      <button class="ctrl-btn" id="prevBtn" aria-label="Previous"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 18l-6-6 6-6"/></svg></button>
+      <button class="ctrl-btn" id="nextBtn" aria-label="Next"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 18l6-6-6-6"/></svg></button>
+    </div>
+  </div>
+  <div class="carousel-track-wrapper">
+    <div class="carousel-track" id="carouselTrack">
+
+      <!-- CARD 1 — Computer Table (real image) -->
+      <div class="product-card">
+        <div class="product-img">
+          <img src="data:image/jpeg;base64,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" alt="Computer Table">
+          <div class="product-badge">New</div>
+          <button class="product-wishlist" onclick="toggleWish(this)"><svg viewBox="0 0 24 24" stroke-width="2"><path d="M20.84 4.61a5.5 5.5 0 00-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 00-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 000-7.78z"/></svg></button>
+        </div>
+        <div class="product-info">
+          <div class="product-cat">Home Office</div>
+          <div class="product-name">Pro Studio Desk</div>
+          <div class="product-material">White Oak · Storage + Display Shelves</div>
+          <div class="color-dots">
+            <div class="cdot active" style="background:#F5F0E8"></div>
+            <div class="cdot" style="background:#6B4F3A"></div>
+            <div class="cdot" style="background:#2D2D2D"></div>
+          </div>
+          <div class="product-footer" style="margin-top:14px">
+            <div class="product-price"><span>₹95,000</span>₹72,500</div>
+            <button class="add-cart" onclick="addToCart('Pro Studio Desk')">Add</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- CARD 2 — Office Chair (real image) -->
+      <div class="product-card">
+        <div class="product-img">
+          <img src="data:image/jpeg;base64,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" alt="Office Chair">
+          <div class="product-badge">Best Seller</div>
+          <button class="product-wishlist" onclick="toggleWish(this)"><svg viewBox="0 0 24 24" stroke-width="2"><path d="M20.84 4.61a5.5 5.5 0 00-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 00-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 000-7.78z"/></svg></button>
+        </div>
+        <div class="product-info">
+          <div class="product-cat">Seating</div>
+          <div class="product-name">Ergo Executive Chair</div>
+          <div class="product-material">Full-grain Leather · High Back · Lumbar</div>
+          <div class="color-dots">
+            <div class="cdot active" style="background:#1A1A1A"></div>
+            <div class="cdot" style="background:#6B4F3A"></div>
+            <div class="cdot" style="background:#5C7A8C"></div>
+          </div>
+          <div class="product-footer" style="margin-top:14px">
+            <div class="product-price">₹32,000</div>
+            <button class="add-cart" onclick="addToCart('Ergo Executive Chair')">Add</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- CARD 3 — Bed (real image) -->
+      <div class="product-card">
+        <div class="product-img">
+          <img src="data:image/jpeg;base64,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" alt="Luxury Bed">
+          <div class="product-badge">Luxe</div>
+          <button class="product-wishlist" onclick="toggleWish(this)"><svg viewBox="0 0 24 24" stroke-width="2"><path d="M20.84 4.61a5.5 5.5 0 00-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 00-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 000-7.78z"/></svg></button>
+        </div>
+        <div class="product-info">
+          <div class="product-cat">Bedroom</div>
+          <div class="product-name">Boho Ball-Leg Bed</div>
+          <div class="product-material">Solid Teak · Sphere Base · Natural Linen</div>
+          <div class="color-dots">
+            <div class="cdot active" style="background:#8B6F5E"></div>
+            <div class="cdot" style="background:#F5F0E8"></div>
+            <div class="cdot" style="background:#5C4030"></div>
+          </div>
+          <div class="product-footer" style="margin-top:14px">
+            <div class="product-price"><span>₹2,80,000</span>₹2,28,000</div>
+            <button class="add-cart" onclick="addToCart('Boho Ball-Leg Bed')">Add</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- CARD 4 — SVG Dining Table -->
+      <div class="product-card">
+        <div class="product-img" style="background:linear-gradient(135deg,#EDE4D8,#DDD0BE)">
+          <svg viewBox="0 0 200 160" width="200"><rect x="30" y="70" width="140" height="14" rx="4" fill="#6B4F3A"/><rect x="25" y="63" width="150" height="10" rx="3" fill="#8B6F5E"/><rect x="50" y="84" width="12" height="60" rx="2" fill="#5C3D2E"/><rect x="138" y="84" width="12" height="60" rx="2" fill="#5C3D2E"/><rect x="40" y="140" width="30" height="8" rx="2" fill="#4A3025"/><rect x="130" y="140" width="30" height="8" rx="2" fill="#4A3025"/><ellipse cx="100" cy="68" rx="72" ry="8" fill="rgba(196,168,130,0.25)"/></svg>
+          <div class="product-badge">Popular</div>
+          <button class="product-wishlist" onclick="toggleWish(this)"><svg viewBox="0 0 24 24" stroke-width="2"><path d="M20.84 4.61a5.5 5.5 0 00-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 00-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 000-7.78z"/></svg></button>
+        </div>
+        <div class="product-info">
+          <div class="product-cat">Dining</div>
+          <div class="product-name">Hestia Dining Table</div>
+          <div class="product-material">Walnut · Solid Slab Top · 6-Seat</div>
+          <div class="color-dots"><div class="cdot active" style="background:#6B4F3A"></div><div class="cdot" style="background:#3C3C3C"></div><div class="cdot" style="background:#C4A882"></div></div>
+          <div class="product-footer" style="margin-top:14px"><div class="product-price">₹94,000</div><button class="add-cart" onclick="addToCart('Hestia Table')">Add</button></div>
+        </div>
+      </div>
+
+      <!-- CARD 5 — SVG Bookshelf -->
+      <div class="product-card">
+        <div class="product-img" style="background:linear-gradient(135deg,#E2D8CE,#CFC3B5)">
+          <svg viewBox="0 0 200 160" width="200"><rect x="40" y="20" width="120" height="130" rx="2" fill="#7A5C48"/><rect x="43" y="23" width="114" height="10" rx="1" fill="#8B6F5E"/><rect x="43" y="55" width="114" height="10" rx="1" fill="#8B6F5E"/><rect x="43" y="88" width="114" height="10" rx="1" fill="#8B6F5E"/><rect x="43" y="120" width="114" height="10" rx="1" fill="#8B6F5E"/><rect x="48" y="33" width="12" height="22" rx="1" fill="#B85C38"/><rect x="62" y="36" width="9" height="19" rx="1" fill="#5C8A6E"/><rect x="73" y="31" width="14" height="24" rx="1" fill="#D4A843"/><rect x="89" y="34" width="10" height="21" rx="1" fill="#7A6080"/><rect x="48" y="66" width="8" height="22" rx="1" fill="#4A7A6A"/><rect x="58" y="62" width="16" height="26" rx="1" fill="#B87A5C"/></svg>
+          <button class="product-wishlist" onclick="toggleWish(this)"><svg viewBox="0 0 24 24" stroke-width="2"><path d="M20.84 4.61a5.5 5.5 0 00-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 00-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 000-7.78z"/></svg></button>
+        </div>
+        <div class="product-info">
+          <div class="product-cat">Storage</div>
+          <div class="product-name">Norden Bookshelf 5-Tier</div>
+          <div class="product-material">Pine · Matte Black Hardware</div>
+          <div class="color-dots"><div class="cdot active" style="background:#7A5C48"></div><div class="cdot" style="background:#F5F0E8"></div><div class="cdot" style="background:#2D2D2D"></div></div>
+          <div class="product-footer" style="margin-top:14px"><div class="product-price"><span>₹58,000</span>₹42,500</div><button class="add-cart" onclick="addToCart('Norden Bookshelf')">Add</button></div>
+        </div>
+      </div>
+
+      <!-- CARD 6 — SVG Coffee Table -->
+      <div class="product-card">
+        <div class="product-img" style="background:linear-gradient(135deg,#E0D8C8,#D0C4B0)">
+          <svg viewBox="0 0 200 160" width="200"><ellipse cx="100" cy="80" rx="80" ry="26" fill="#8B6F5E"/><ellipse cx="100" cy="70" rx="80" ry="26" fill="#A08070"/><rect x="74" y="96" width="12" height="50" rx="3" fill="#6B4F3A"/><rect x="114" y="96" width="12" height="50" rx="3" fill="#6B4F3A"/><rect x="60" y="58" width="28" height="12" rx="2" fill="#B85C38"/><rect x="62" y="48" width="24" height="12" rx="2" fill="#D4A843"/><circle cx="142" cy="64" r="8" fill="#5C8A6E" opacity="0.8"/></svg>
+          <button class="product-wishlist" onclick="toggleWish(this)"><svg viewBox="0 0 24 24" stroke-width="2"><path d="M20.84 4.61a5.5 5.5 0 00-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 00-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 000-7.78z"/></svg></button>
+        </div>
+        <div class="product-info">
+          <div class="product-cat">Living Room</div>
+          <div class="product-name">Fjelltop Coffee Table</div>
+          <div class="product-material">Live-Edge Cherry · Hairpin Legs</div>
+          <div class="color-dots"><div class="cdot active" style="background:#A08070"></div><div class="cdot" style="background:#4A5568"></div></div>
+          <div class="product-footer" style="margin-top:14px"><div class="product-price"><span>₹48,000</span>₹36,500</div><button class="add-cart" onclick="addToCart('Fjelltop Coffee Table')">Add</button></div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- ROOM VISUALIZER -->
+<section class="room-viz" id="rooms">
+  <div class="ar-badge"><span class="ar-dot"></span> Room Visualizer</div>
+  <div class="section-label">Style Your Space</div>
+  <h2 class="section-title">Every Room, Reimagined</h2>
+  <div class="room-viz-grid reveal">
+    <div class="room-selector" id="roomSelector">
+      <button class="room-btn active" onclick="switchRoom(this,'living')"><span class="room-btn-name">🛋️ Living Room</span><span class="room-btn-count">48 pieces</span></button>
+      <button class="room-btn" onclick="switchRoom(this,'bedroom')"><span class="room-btn-name">🛏️ Bedroom</span><span class="room-btn-count">32 pieces</span></button>
+      <button class="room-btn" onclick="switchRoom(this,'dining')"><span class="room-btn-name">🍽️ Dining Room</span><span class="room-btn-count">26 pieces</span></button>
+      <button class="room-btn" onclick="switchRoom(this,'office')"><span class="room-btn-name">💻 Home Office</span><span class="room-btn-count">19 pieces</span></button>
+      <button class="room-btn" onclick="switchRoom(this,'outdoor')"><span class="room-btn-name">🌿 Outdoor / Terrace</span><span class="room-btn-count">15 pieces</span></button>
+    </div>
+    <div class="room-preview">
+      <div class="room-svg-container" id="roomSvg"></div>
+      <div class="room-info-overlay">
+        <div class="room-info-title" id="roomTitle">Living Room Collection</div>
+        <div class="room-info-sub" id="roomSub">48 curated pieces · Starting from ₹24,000</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- COMPARE TABLE -->
+<section class="compare-section reveal" id="compare">
+  <div class="section-label">Make the Right Choice</div>
+  <h2 class="section-title">Material Comparison Guide</h2>
+  <p style="color:var(--stone);margin-top:12px;max-width:500px;font-size:0.95rem;line-height:1.7">Compare durability, aesthetics, sustainability and pricing side by side.</p>
+  <div class="compare-table-wrapper">
+    <table class="compare">
+      <thead><tr><th>Wood Species</th><th>Hardness (Janka)</th><th>Durability</th><th>Indoor / Outdoor</th><th>Eco Rating</th><th>Finish Options</th><th>Est. Price / sq.ft</th><th>Rating</th><th>Our Verdict</th></tr></thead>
+      <tbody>
+        <tr><td>Solid Teak</td><td>1070 lbf</td><td>⭑⭑⭑⭑⭑ Exceptional</td><td>Both ✔</td><td><span class="badge-tag badge-eco">✦ FSC Certified</span></td><td>Oil, Varnish, Raw</td><td>₹850–1,200</td><td><span class="stars">★★★★★</span></td><td><span class="badge-tag badge-premium">Premium Pick</span></td></tr>
+        <tr><td>White Oak</td><td>1360 lbf</td><td>⭑⭑⭑⭑⭑ Exceptional</td><td>Indoor Only</td><td><span class="badge-tag badge-eco">Sustainable</span></td><td>Stain, Oil, Wax</td><td>₹650–900</td><td><span class="stars">★★★★★</span></td><td><span class="badge-tag badge-premium">Top Rated</span></td></tr>
+        <tr><td>Sheesham (Rosewood)</td><td>1780 lbf</td><td>⭑⭑⭑⭑ Very Good</td><td>Indoor Only</td><td><span class="badge-tag badge-eco">Local Source</span></td><td>Lacquer, Polish</td><td>₹500–750</td><td><span class="stars">★★★★☆</span></td><td><span class="badge-tag badge-budget">Value Choice</span></td></tr>
+        <tr><td>Mango Wood</td><td>850 lbf</td><td>⭑⭑⭑ Good</td><td>Indoor Only</td><td><span class="badge-tag badge-eco">✦ Reclaimed</span></td><td>Paint, Wax, Oil</td><td>₹300–480</td><td><span class="stars">★★★★☆</span></td><td><span class="badge-tag badge-budget">Budget Friendly</span></td></tr>
+        <tr><td>Walnut</td><td>1010 lbf</td><td>⭑⭑⭑⭑ Very Good</td><td>Indoor Only</td><td><span class="badge-tag" style="background:rgba(184,92,56,0.12);color:var(--rust)">Moderate</span></td><td>Oil, Lacquer, Raw</td><td>₹700–1,000</td><td><span class="stars">★★★★★</span></td><td><span class="badge-tag badge-premium">Designer's Choice</span></td></tr>
+        <tr><td>Bamboo (Eng.)</td><td>1380 lbf</td><td>⭑⭑⭑⭑ Very Good</td><td>Indoor Only</td><td><span class="badge-tag badge-eco">✦ Best Eco</span></td><td>Carbonized, Natural</td><td>₹280–420</td><td><span class="stars">★★★★☆</span></td><td><span class="badge-tag badge-eco">Eco Champion</span></td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<!-- CUSTOMIZER -->
+<section class="customizer" id="customizer">
+  <div class="section-label">Build Your Own</div>
+  <h2 class="section-title">Design Your Perfect Piece</h2>
+  <div class="customizer-grid">
+    <div>
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label">Your Name *</label>
+          <input class="form-input" type="text" placeholder="Arjun Sharma" id="custName" oninput="validateName(this)">
+          <div class="field-error" id="custNameErr">Please enter your full name (min 2 characters).</div>
+          <div class="field-success" id="custNameOk">✓ Looks great!</div>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Email Address *</label>
+          <input class="form-input" type="email" placeholder="arjun@example.com" id="custEmail" oninput="validateEmail(this,'custEmailErr','custEmailOk')">
+          <div class="field-error" id="custEmailErr">Please enter a valid email address.</div>
+          <div class="field-success" id="custEmailOk">✓ Valid email!</div>
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Phone Number *</label>
+        <div class="phone-wrapper">
+          <input class="form-input country-code" type="text" value="+91" id="custCountry" placeholder="+91">
+          <input class="form-input" type="tel" placeholder="9876543210" id="custPhone" oninput="validatePhone(this)" style="flex:1">
+        </div>
+        <div class="field-error" id="custPhoneErr">Please enter a valid 10-digit phone number.</div>
+        <div class="field-success" id="custPhoneOk">✓ Valid number!</div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Furniture Type *</label>
+        <select class="form-select" id="furnitureType" onchange="updateEstimate(); validateSelect(this,'furnitureTypeErr')">
+          <option value="">Select a piece...</option>
+          <option value="sofa">Sofa / Sectional</option>
+          <option value="dining">Dining Table</option>
+          <option value="bed">Bed Frame</option>
+          <option value="wardrobe">Wardrobe / Armoire</option>
+          <option value="bookshelf">Bookshelf / Display Unit</option>
+          <option value="coffee">Coffee Table</option>
+          <option value="chair">Accent / Dining Chair</option>
+          <option value="desk">Work Desk</option>
+        </select>
+        <div class="field-error" id="furnitureTypeErr">Please select a furniture type.</div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Primary Wood Material</label>
+        <div class="material-picker" id="matPicker">
+          <div class="mat-option" onclick="pickMat(this,'Teak')">Teak</div>
+          <div class="mat-option" onclick="pickMat(this,'White Oak')">White Oak</div>
+          <div class="mat-option" onclick="pickMat(this,'Walnut')">Walnut</div>
+          <div class="mat-option" onclick="pickMat(this,'Sheesham')">Sheesham</div>
+          <div class="mat-option" onclick="pickMat(this,'Mango')">Mango</div>
+          <div class="mat-option" onclick="pickMat(this,'Bamboo')">Bamboo</div>
+          <div class="mat-option" onclick="pickMat(this,'Pine')">Pine</div>
+          <div class="mat-option" onclick="pickMat(this,'Cherry')">Cherry</div>
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Finish Style</label>
+        <select class="form-select" id="finishType" onchange="updateEstimate()">
+          <option value="natural">Natural / Raw Oil</option>
+          <option value="matte">Matte Lacquer</option>
+          <option value="satin">Satin Polish</option>
+          <option value="gloss">High Gloss</option>
+          <option value="wax">Beeswax Hand-rubbed</option>
+          <option value="ebonized">Ebonized Dark</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Approximate Size — Width: <span id="sizeVal">160</span> cm</label>
+        <input type="range" class="size-slider" min="60" max="300" value="160" id="sizeSlider" oninput="updateSize(this.value)">
+        <div class="slider-labels"><span>60 cm (Small)</span><span>300 cm (King)</span></div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Upholstery / Fabric (if applicable)</label>
+        <select class="form-select" id="fabricType" onchange="updateEstimate()">
+          <option value="none">Not Required</option>
+          <option value="linen">Linen (Natural)</option>
+          <option value="velvet">Velvet</option>
+          <option value="leather">Full-grain Leather</option>
+          <option value="mohair">Mohair</option>
+          <option value="cotton">Cotton Canvas</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Delivery City *</label>
+        <input class="form-input" type="text" placeholder="Chennai, Mumbai, Bengaluru..." id="custCity" oninput="validateCity(this)">
+        <div class="field-error" id="custCityErr">Please enter your delivery city (min 2 characters).</div>
+        <div class="field-success" id="custCityOk">✓ City noted!</div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Special Requirements <span style="color:var(--stone);text-transform:none;font-size:0.72rem">(optional)</span></label>
+        <textarea class="form-textarea" placeholder="E.g. extra drawer, cable routing, matching headboard…" id="custNotes" maxlength="500" oninput="updateCharCount(this,'custNotesCount',500)"></textarea>
+        <div class="char-counter" id="custNotesCount">0 / 500</div>
+      </div>
+      <button class="form-submit" onclick="submitCustomOrder()">✦ Submit Custom Order Request</button>
+    </div>
+    <div>
+      <div class="customizer-visual">
+        <div class="cv-title">Your Configuration</div>
+        <div class="cv-preview" id="cvPreview">
+          <svg viewBox="0 0 200 200" width="200" id="cvSvg">
+            <text x="100" y="95" text-anchor="middle" fill="rgba(92,61,46,0.2)" font-size="12" font-family="DM Sans">Select a piece</text>
+            <text x="100" y="112" text-anchor="middle" fill="rgba(92,61,46,0.2)" font-size="12" font-family="DM Sans">to preview</text>
+          </svg>
+        </div>
+        <div class="config-tags" id="configTags"><span class="ctag">No selection yet</span></div>
+        <div class="price-estimate">
+          <div class="price-est-label">Estimated Price</div>
+          <div class="price-est-val" id="estPrice">₹—</div>
+          <div class="price-est-desc">Final quote sent within 24 hours</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- TESTIMONIALS -->
+<section class="testimonials" id="testimonials">
+  <div class="section-label">Customer Stories</div>
+  <h2 class="section-title">What Our Clients Say</h2>
+  <div class="testi-grid">
+    <div class="testi-card reveal"><div class="testi-stars">★★★★★</div><p class="testi-text">The Hestia dining table transformed our home. Every grain feels intentional. Six months later and it looks even better.</p><div class="testi-author"><div class="testi-avatar" style="background:var(--rust)">P</div><div><div class="testi-name">Priya Nair</div><div class="testi-role">Interior Architect, Bengaluru</div></div></div></div>
+    <div class="testi-card reveal" style="transition-delay:0.1s"><div class="testi-stars">★★★★★</div><p class="testi-text">I customized a walnut work desk with hidden cable routing. The configurator made it easy and the team kept me updated at every stage.</p><div class="testi-author"><div class="testi-avatar" style="background:var(--sage)">R</div><div><div class="testi-name">Rohan Mehta</div><div class="testi-role">Tech Founder, Mumbai</div></div></div></div>
+    <div class="testi-card reveal" style="transition-delay:0.2s"><div class="testi-stars">★★★★★</div><p class="testi-text">White glove delivery was extraordinary — they assembled everything, aligned it perfectly, and even repositioned the sofa three times without complaint.</p><div class="testi-author"><div class="testi-avatar" style="background:var(--clay)">S</div><div><div class="testi-name">Sneha Rajan</div><div class="testi-role">Home Owner, Chennai</div></div></div></div>
+  </div>
+</section>
+
+<!-- NEWSLETTER / CONTACT -->
+<section class="contact-section" id="contact">
+  <div class="contact-grid">
+    <div class="reveal">
+      <div class="section-label">Stay Connected</div>
+      <h2 class="section-title">Join the FORMD Circle</h2>
+      <p class="contact-desc">Exclusive access to new collections, artisan stories, and member-only discounts. No spam — we value your inbox as much as your living room.</p>
+      <div class="contact-perks">
+        <div class="cperk"><div class="cperk-icon">✦</div>Early access to limited drops & collaborations</div>
+        <div class="cperk"><div class="cperk-icon">🎁</div>Free in-home design consultation (₹8,000 value)</div>
+        <div class="cperk"><div class="cperk-icon">🛡️</div>Lifetime warranty on all custom pieces</div>
+        <div class="cperk"><div class="cperk-icon">💎</div>10% off your first order on signup</div>
+      </div>
+    </div>
+    <div class="newsletter-form reveal" style="transition-delay:0.15s">
+      <div class="form-group">
+        <label class="form-label">Full Name *</label>
+        <input class="form-input" type="text" placeholder="Your full name" id="nlName" oninput="validateName(this,'nlNameErr','nlNameOk')">
+        <div class="field-error" id="nlNameErr">Please enter your full name (min 2 characters).</div>
+        <div class="field-success" id="nlNameOk">✓ Looks great!</div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Email Address *</label>
+        <input class="form-input" type="email" placeholder="you@example.com" id="nlEmail" oninput="validateEmail(this,'nlEmailErr','nlEmailOk')">
+        <div class="field-error" id="nlEmailErr">Please enter a valid email address.</div>
+        <div class="field-success" id="nlEmailOk">✓ Valid email!</div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">City</label>
+        <input class="form-input" type="text" placeholder="Your city" id="nlCity">
+      </div>
+      <div class="form-group">
+        <label class="form-label">I'm interested in</label>
+        <select class="form-select" id="nlInterest">
+          <option>Living Room Furniture</option>
+          <option>Bedroom Collection</option>
+          <option>Dining & Kitchen</option>
+          <option>Home Office</option>
+          <option>Outdoor Furniture</option>
+          <option>Everything! (All Collections)</option>
+        </select>
+      </div>
+      <button class="newsletter-submit" onclick="submitNewsletter()">✦ Join the Circle — It's Free</button>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-top">
+    <div class="footer-brand">
+      <a href="#" class="nav-logo">FORM<span style="color:var(--rust)">D</span></a>
+      <p>Handcrafted furniture for spaces that deserve more than ordinary. Every piece, a conversation starter.</p>
+    </div>
+    <div class="footer-col"><h4>Collection</h4><ul><li><a href="#">Living Room</a></li><li><a href="#">Bedroom</a></li><li><a href="#">Dining</a></li><li><a href="#">Home Office</a></li><li><a href="#">Outdoor</a></li></ul></div>
+    <div class="footer-col"><h4>Company</h4><ul><li><a href="#">Our Story</a></li><li><a href="#">The Craftsmen</a></li><li><a href="#">Sustainability</a></li><li><a href="#">Showroom</a></li><li><a href="#">Careers</a></li></ul></div>
+    <div class="footer-col"><h4>Support</h4><ul><li><a href="#">How to Order</a></li><li><a href="#">Delivery & Assembly</a></li><li><a href="#">Warranty & Care</a></li><li><a href="#">Returns</a></li><li><a href="#">Contact Us</a></li></ul></div>
+  </div>
+  <div class="footer-bottom">
+    <span>© 2025 FORMD Studio — All rights reserved. Crafted with ♥ in India.</span>
+    <div class="footer-social">
+      <div class="social-icon" title="Instagram"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="2" width="20" height="20" rx="5"/><circle cx="12" cy="12" r="5"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none"/></svg></div>
+      <div class="social-icon" title="Pinterest"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/></svg></div>
+      <div class="social-icon" title="YouTube"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22.54 6.42a2.78 2.78 0 00-1.95-1.96C18.88 4 12 4 12 4s-6.88 0-8.59.46A2.78 2.78 0 001.46 6.42 29 29 0 001 12a29 29 0 00.46 5.58A2.78 2.78 0 003.41 19.6C5.12 20 12 20 12 20s6.88 0 8.59-.4a2.78 2.78 0 001.95-1.97A29 29 0 0023 12a29 29 0 00-.46-5.58z"/><polygon points="9.75 15.02 15.5 12 9.75 8.98 9.75 15.02" fill="currentColor" stroke="none"/></svg></div>
+    </div>
+  </div>
+</footer>
+
+<script>
+// ── CURSOR ──────────────────────────────────────────────────────────────────
+const cursor=document.getElementById('cursor'),ring=document.getElementById('cursorRing');
+let mx=0,my=0,rx=0,ry=0;
+document.addEventListener('mousemove',e=>{mx=e.clientX;my=e.clientY;});
+function animCursor(){cursor.style.left=mx+'px';cursor.style.top=my+'px';rx+=(mx-rx)*0.15;ry+=(my-ry)*0.15;ring.style.left=rx+'px';ring.style.top=ry+'px';requestAnimationFrame(animCursor);}
+animCursor();
+document.querySelectorAll('button,a,[onclick],input,select,textarea').forEach(el=>{
+  el.addEventListener('mouseenter',()=>{cursor.classList.add('hover');ring.classList.add('hover');});
+  el.addEventListener('mouseleave',()=>{cursor.classList.remove('hover');ring.classList.remove('hover');});
+});
+
+// ── PROGRESS BAR ─────────────────────────────────────────────────────────────
+window.addEventListener('scroll',()=>{const pct=window.scrollY/(document.documentElement.scrollHeight-window.innerHeight)*100;document.getElementById('progressBar').style.width=pct+'%';});
+
+// ── COUNTER ANIMATION ────────────────────────────────────────────────────────
+function animateCount(id,target,suffix=''){let c=0;const el=document.getElementById(id);const step=target/60;const t=setInterval(()=>{c+=step;if(c>=target){c=target;clearInterval(t);}el.textContent=Math.floor(c)+suffix;},25);}
+setTimeout(()=>{animateCount('cnt1',4800,'+');animateCount('cnt2',47,'');animateCount('cnt3',18,'');},600);
+
+// ── CAROUSEL ─────────────────────────────────────────────────────────────────
+const track=document.getElementById('carouselTrack');
+const cardW=300+28;
+let carouselIdx=0;
+const maxCards=track.children.length;
+document.getElementById('nextBtn').addEventListener('click',()=>{carouselIdx=Math.min(carouselIdx+1,maxCards-3);track.style.transform='translateX(-'+(carouselIdx*cardW)+'px)';});
+document.getElementById('prevBtn').addEventListener('click',()=>{carouselIdx=Math.max(carouselIdx-1,0);track.style.transform='translateX(-'+(carouselIdx*cardW)+'px)';});
+
+// ── WISHLIST ─────────────────────────────────────────────────────────────────
+function toggleWish(btn){const active=btn.dataset.active==='1';btn.dataset.active=active?'0':'1';btn.style.background=active?'rgba(255,255,255,0.9)':'var(--rust)';btn.style.transform=active?'scale(1)':'scale(1.1)';const svg=btn.querySelector('svg');svg.style.stroke=active?'var(--stone)':'white';svg.style.fill=active?'none':'var(--rust)';showToast(active?'Removed from wishlist':'💖 Added to wishlist!','success');}
+
+// ── ADD TO CART ───────────────────────────────────────────────────────────────
+function addToCart(name){showToast('✦ '+name+' added to your quote list','success');}
+
+// ── TOAST ────────────────────────────────────────────────────────────────────
+function showToast(msg,type=''){const t=document.getElementById('toast');t.textContent=msg;t.className='toast show'+(type?' '+type+'-toast':'');setTimeout(()=>t.classList.remove('show'),3200);}
+
+// ── SCROLL REVEAL ────────────────────────────────────────────────────────────
+const observer=new IntersectionObserver(entries=>{entries.forEach(e=>{if(e.isIntersecting)e.target.classList.add('visible');});},{threshold:0.1});
+document.querySelectorAll('.reveal').forEach(el=>observer.observe(el));
+
+// ── COLOR DOTS ────────────────────────────────────────────────────────────────
+document.querySelectorAll('.cdot').forEach(dot=>{dot.addEventListener('click',function(){this.closest('.color-dots').querySelectorAll('.cdot').forEach(d=>d.classList.remove('active'));this.classList.add('active');});});
+
+// ── ROOM VISUALIZER ──────────────────────────────────────────────────────────
+const rooms={
+  living:{title:'Living Room Collection',sub:'48 curated pieces · Starting from ₹24,000',svg:'<svg viewBox="0 0 400 300" width="100%" height="100%"><rect width="400" height="300" fill="#2A1F18"/><rect x="0" y="210" width="400" height="90" fill="#3A2E26"/><rect x="50" y="140" width="200" height="80" rx="12" fill="#5C4A38"/><rect x="55" y="108" width="190" height="42" rx="8" fill="#6B5A48"/><rect x="42" y="128" width="34" height="82" rx="8" fill="#5C4A38"/><rect x="244" y="128" width="34" height="82" rx="8" fill="#5C4A38"/><rect x="280" y="155" width="70" height="8" rx="3" fill="#4A3820"/><rect x="278" y="148" width="74" height="10" rx="3" fill="#6B4A28"/><rect x="290" y="163" width="8" height="40" rx="2" fill="#3A2010"/><rect x="354" y="163" width="8" height="40" rx="2" fill="#3A2010"/><rect x="310" y="85" width="5" height="100" fill="#8B7A6A"/><ellipse cx="312" cy="85" rx="30" ry="10" fill="#D4A843" opacity="0.7"/><rect x="135" y="40" width="70" height="50" rx="2" fill="#3A2E26"/><rect x="138" y="43" width="64" height="44" fill="#6B5040"/></svg>'},
+  bedroom:{title:'Bedroom Collection',sub:'32 pieces · Starting from ₹38,000',svg:'<svg viewBox="0 0 400 300" width="100%" height="100%"><rect width="400" height="300" fill="#1A2230"/><rect x="0" y="210" width="400" height="90" fill="#222C3A"/><rect x="60" y="140" width="280" height="80" rx="6" fill="#2C3E50"/><rect x="60" y="100" width="280" height="50" rx="10" fill="#3A5060"/><rect x="75" y="153" width="100" height="40" rx="6" fill="#4A6070" opacity="0.8"/><rect x="225" y="153" width="100" height="40" rx="6" fill="#4A6070" opacity="0.8"/><rect x="50" y="138" width="20" height="80" rx="3" fill="#1E3040"/><rect x="330" y="138" width="20" height="80" rx="3" fill="#1E3040"/></svg>'},
+  dining:{title:'Dining Room Collection',sub:'26 pieces · Starting from ₹45,000',svg:'<svg viewBox="0 0 400 300" width="100%" height="100%"><rect width="400" height="300" fill="#201A10"/><rect x="0" y="210" width="400" height="90" fill="#2A2418"/><rect x="60" y="135" width="280" height="16" rx="4" fill="#5C4A30"/><rect x="55" y="124" width="290" height="14" rx="3" fill="#8B6F4A"/><rect x="85" y="151" width="16" height="65" rx="3" fill="#4A3820"/><rect x="299" y="151" width="16" height="65" rx="3" fill="#4A3820"/><rect x="100" y="105" width="45" height="22" rx="6" fill="#5C4030" opacity="0.8"/><rect x="180" y="105" width="40" height="22" rx="6" fill="#5C4030" opacity="0.8"/><rect x="255" y="105" width="45" height="22" rx="6" fill="#5C4030" opacity="0.8"/><ellipse cx="200" cy="65" rx="28" ry="28" fill="rgba(212,168,67,0.15)"/><ellipse cx="200" cy="65" rx="16" ry="16" fill="rgba(212,168,67,0.25)"/></svg>'},
+  office:{title:'Home Office Collection',sub:'19 pieces · Starting from ₹28,000',svg:'<svg viewBox="0 0 400 300" width="100%" height="100%"><rect width="400" height="300" fill="#1C1A24"/><rect x="0" y="210" width="400" height="90" fill="#242230"/><rect x="40" y="155" width="240" height="14" rx="3" fill="#5C4A38"/><rect x="35" y="143" width="250" height="15" rx="3" fill="#7A6050"/><rect x="50" y="169" width="14" height="50" rx="2" fill="#4A3020"/><rect x="216" y="169" width="14" height="50" rx="2" fill="#4A3020"/><rect x="80" y="100" width="80" height="48" rx="3" fill="#2A2440" opacity="0.9"/><rect x="90" y="148" width="60" height="8" rx="1" fill="#3A3450" opacity="0.8"/><rect x="45" y="140" width="12" height="20" rx="1" fill="#B85C38" opacity="0.8"/><rect x="300" y="80" width="60" height="130" rx="3" fill="#2A2035" opacity="0.7"/></svg>'},
+  outdoor:{title:'Outdoor & Terrace',sub:'15 pieces · Starting from ₹18,000',svg:'<svg viewBox="0 0 400 300" width="100%" height="100%"><rect width="400" height="300" fill="#182020"/><rect x="0" y="210" width="400" height="90" fill="#1E2820"/><rect x="40" y="155" width="320" height="12" rx="3" fill="#4A3820"/><rect x="35" y="146" width="330" height="12" rx="3" fill="#6B4A28"/><rect x="55" y="167" width="14" height="50" rx="2" fill="#3A2810"/><rect x="331" y="167" width="14" height="50" rx="2" fill="#3A2810"/><rect x="195" y="110" width="10" height="50" fill="#3A5030"/><ellipse cx="200" cy="100" rx="28" ry="20" fill="#4A6A38"/><ellipse cx="182" cy="112" rx="18" ry="12" fill="#5C7A48"/><ellipse cx="218" cy="108" rx="18" ry="12" fill="#5C7A48"/></svg>'}
+};
+function switchRoom(btn,room){document.querySelectorAll('.room-btn').forEach(b=>b.classList.remove('active'));btn.classList.add('active');const d=rooms[room];document.getElementById('roomSvg').innerHTML=d.svg;document.getElementById('roomTitle').textContent=d.title;document.getElementById('roomSub').textContent=d.sub;}
+switchRoom(document.querySelector('.room-btn'),'living');
+
+// ── CUSTOMIZER ────────────────────────────────────────────────────────────────
+let selMat='';
+const priceBase={sofa:142000,dining:94000,bed:228000,wardrobe:185000,bookshelf:42500,coffee:36500,chair:32000,desk:65000};
+const matMult={Teak:1.4,'White Oak':1.3,Walnut:1.35,Sheesham:1.1,Mango:0.85,Bamboo:0.8,Pine:0.75,Cherry:1.2};
+const fabMult={none:1,linen:1.15,velvet:1.25,leather:1.45,mohair:1.35,cotton:1.1};
+function pickMat(el,mat){document.querySelectorAll('.mat-option').forEach(m=>m.classList.remove('selected'));el.classList.add('selected');selMat=mat;updateEstimate();}
+function updateSize(v){document.getElementById('sizeVal').textContent=v;updateEstimate();}
+function updateEstimate(){const type=document.getElementById('furnitureType').value;const fabric=document.getElementById('fabricType').value;const size=parseInt(document.getElementById('sizeSlider').value);if(!type){document.getElementById('estPrice').textContent='₹—';return;}const base=priceBase[type]||50000;const mm=matMult[selMat]||1;const fm=fabMult[fabric]||1;const sm=0.7+(size/300)*0.6;const total=Math.round(base*mm*fm*sm/1000)*1000;document.getElementById('estPrice').textContent='₹'+total.toLocaleString('en-IN');updateConfigTags(type);updatePreviewSvg(type);}
+function updateConfigTags(type){const typeNames={sofa:'Sofa',dining:'Dining Table',bed:'Bed Frame',wardrobe:'Wardrobe',bookshelf:'Bookshelf',coffee:'Coffee Table',chair:'Accent Chair',desk:'Work Desk'};const tags=[typeNames[type]||type,selMat||'Wood TBD',document.getElementById('finishType').value||'Natural'];document.getElementById('configTags').innerHTML=tags.map(t=>'<span class="ctag">'+t+'</span>').join('');}
+const svgPreviews={sofa:'<svg viewBox="0 0 200 200" width="180"><rect x="20" y="100" width="160" height="60" rx="10" fill="#8B6F5E"/><rect x="25" y="72" width="150" height="38" rx="8" fill="#A08070"/><rect x="15" y="93" width="26" height="65" rx="8" fill="#8B6F5E"/><rect x="159" y="93" width="26" height="65" rx="8" fill="#8B6F5E"/><rect x="28" y="158" width="20" height="22" rx="3" fill="#5C3D2E"/><rect x="152" y="158" width="20" height="22" rx="3" fill="#5C3D2E"/></svg>',desk:'<svg viewBox="0 0 200 200" width="180"><rect x="15" y="100" width="170" height="12" rx="3" fill="#5C4A38"/><rect x="10" y="92" width="180" height="11" rx="3" fill="#7A6050"/><rect x="22" y="112" width="12" height="55" rx="2" fill="#4A3020"/><rect x="166" y="112" width="12" height="55" rx="2" fill="#4A3020"/><rect x="80" y="65" width="60" height="32" rx="3" fill="#2A2440" opacity="0.9"/></svg>',bed:'<svg viewBox="0 0 200 200" width="180"><rect x="20" y="115" width="160" height="55" rx="4" fill="#6B4F3A"/><rect x="20" y="78" width="160" height="42" rx="8" fill="#A08070"/><rect x="28" y="86" width="144" height="32" rx="6" fill="#C9B89A"/><rect x="15" y="112" width="15" height="55" rx="3" fill="#5C3D2E"/><rect x="170" y="112" width="15" height="55" rx="3" fill="#5C3D2E"/><rect x="35" y="118" width="55" height="30" rx="5" fill="#F0EBE3"/><rect x="110" y="118" width="55" height="30" rx="5" fill="#F0EBE3"/></svg>',chair:'<svg viewBox="0 0 200 200" width="180"><rect x="55" y="105" width="90" height="42" rx="10" fill="#7A5C48"/><rect x="60" y="65" width="80" height="50" rx="10" fill="#9A7A6A"/><rect x="48" y="85" width="20" height="50" rx="8" fill="#7A5C48"/><rect x="132" y="85" width="20" height="50" rx="8" fill="#7A5C48"/><rect x="62" y="143" width="14" height="22" rx="3" fill="#5C3D2E"/><rect x="124" y="143" width="14" height="22" rx="3" fill="#5C3D2E"/></svg>',dining:'<svg viewBox="0 0 200 200" width="180"><rect x="30" y="85" width="140" height="14" rx="4" fill="#6B4F3A"/><rect x="25" y="78" width="150" height="10" rx="3" fill="#8B6F5E"/><rect x="50" y="99" width="12" height="60" rx="2" fill="#5C3D2E"/><rect x="138" y="99" width="12" height="60" rx="2" fill="#5C3D2E"/></svg>',bookshelf:'<svg viewBox="0 0 200 200" width="180"><rect x="40" y="20" width="120" height="165" rx="2" fill="#7A5C48"/><rect x="43" y="23" width="114" height="10" rx="1" fill="#8B6F5E"/><rect x="43" y="55" width="114" height="10" rx="1" fill="#8B6F5E"/><rect x="43" y="90" width="114" height="10" rx="1" fill="#8B6F5E"/><rect x="48" y="35" width="12" height="20" rx="1" fill="#B85C38"/><rect x="62" y="38" width="9" height="17" rx="1" fill="#5C8A6E"/></svg>',coffee:'<svg viewBox="0 0 200 200" width="180"><ellipse cx="100" cy="100" rx="80" ry="26" fill="#8B6F5E"/><ellipse cx="100" cy="90" rx="80" ry="26" fill="#A08070"/><rect x="74" y="114" width="12" height="50" rx="3" fill="#6B4F3A"/><rect x="114" y="114" width="12" height="50" rx="3" fill="#6B4F3A"/></svg>',wardrobe:'<svg viewBox="0 0 200 200" width="180"><rect x="25" y="18" width="150" height="170" rx="2" fill="#6B4F3A"/><rect x="25" y="18" width="75" height="170" fill="#7A5A48"/><line x1="100" y1="18" x2="100" y2="188" stroke="#5C3D2E" stroke-width="3"/><rect x="35" y="24" width="55" height="100" rx="1" fill="#8B6F5E" opacity="0.5"/><rect x="110" y="24" width="55" height="100" rx="1" fill="#8B6F5E" opacity="0.5"/></svg>'};
+function updatePreviewSvg(type){if(svgPreviews[type]){const container=document.getElementById('cvPreview');container.innerHTML=svgPreviews[type];}}
+
+// ── FORM VALIDATION HELPERS ───────────────────────────────────────────────────
+function setFieldState(input,errId,okId,isValid,errMsg){
+  input.classList.remove('error','success');
+  const err=document.getElementById(errId);
+  const ok=okId?document.getElementById(okId):null;
+  if(err){err.classList.remove('visible');err.textContent=errMsg||err.textContent;}
+  if(ok)ok.classList.remove('visible');
+  if(input.value.trim()==='')return;
+  if(isValid){input.classList.add('success');if(ok)ok.classList.add('visible');}
+  else{input.classList.add('error');if(err)err.classList.add('visible');}
+}
+
+function validateName(input,errId,okId){
+  errId=errId||'custNameErr';okId=okId||'custNameOk';
+  const valid=input.value.trim().length>=2;
+  setFieldState(input,errId,okId,valid,'Please enter your full name (min 2 characters).');
+}
+
+function validateEmail(input,errId,okId){
+  errId=errId||'custEmailErr';okId=okId||'custEmailOk';
+  const re=/^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+  const valid=re.test(input.value.trim());
+  setFieldState(input,errId,okId,valid,'Please enter a valid email address.');
+}
+
+function validatePhone(input){
+  const digits=input.value.replace(/\D/g,'');
+  const valid=digits.length>=10&&digits.length<=15;
+  setFieldState(input,'custPhoneErr','custPhoneOk',valid,'Please enter a valid 10-digit phone number.');
+}
+
+function validateSelect(input,errId){
+  const err=document.getElementById(errId);
+  if(!err)return;
+  if(!input.value){input.classList.add('error');err.classList.add('visible');}
+  else{input.classList.remove('error');err.classList.remove('visible');}
+}
+
+function validateCity(input){
+  const valid=input.value.trim().length>=2;
+  setFieldState(input,'custCityErr','custCityOk',valid,'Please enter your delivery city.');
+}
+
+function updateCharCount(textarea,counterId,max){
+  const len=textarea.value.length;
+  const counter=document.getElementById(counterId);
+  if(counter){counter.textContent=len+' / '+max;counter.classList.toggle('warn',len>max*0.85);}
+}
+
+// ── CUSTOM ORDER SUBMISSION ───────────────────────────────────────────────────
+function submitCustomOrder(){
+  let valid=true;
+  const name=document.getElementById('custName');
+  const email=document.getElementById('custEmail');
+  const phone=document.getElementById('custPhone');
+  const type=document.getElementById('furnitureType');
+  const city=document.getElementById('custCity');
+
+  if(name.value.trim().length<2){name.classList.add('error');document.getElementById('custNameErr').classList.add('visible');valid=false;}
+  if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.value.trim())){email.classList.add('error');document.getElementById('custEmailErr').classList.add('visible');valid=false;}
+  const digits=phone.value.replace(/\D/g,'');
+  if(digits.length<10){phone.classList.add('error');document.getElementById('custPhoneErr').classList.add('visible');valid=false;}
+  if(!type.value){type.classList.add('error');document.getElementById('furnitureTypeErr').classList.add('visible');valid=false;}
+  if(city.value.trim().length<2){city.classList.add('error');document.getElementById('custCityErr').classList.add('visible');valid=false;}
+
+  if(!valid){showToast('⚠ Please fix the highlighted fields first.','error');return;}
+  showToast('✦ Custom order submitted! We\'ll contact you within 24 hrs.','success');
+  [name,email,phone,city].forEach(f=>{f.value='';f.classList.remove('success');});
+  type.value='';
+  document.getElementById('custNotes').value='';
+}
+
+// ── NEWSLETTER SUBMISSION ─────────────────────────────────────────────────────
+function submitNewsletter(){
+  let valid=true;
+  const name=document.getElementById('nlName');
+  const email=document.getElementById('nlEmail');
+
+  if(name.value.trim().length<2){name.classList.add('error');document.getElementById('nlNameErr').classList.add('visible');valid=false;}
+  if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.value.trim())){email.classList.add('error');document.getElementById('nlEmailErr').classList.add('visible');valid=false;}
+
+  if(!valid){showToast('⚠ Please fill in your name and a valid email.','error');return;}
+  showToast('✦ Welcome to the FORMD Circle! Check your inbox.','success');
+  name.value='';email.value='';
+  [name,email].forEach(f=>f.classList.remove('success'));
+}
+</script>
+</body>
+</html>
